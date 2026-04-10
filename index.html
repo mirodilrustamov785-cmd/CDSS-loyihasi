@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klinik qaror qabul qilishni qo‘llab-quvvatlovchi intellektual tizim</title>
+  <meta name="description" content="Bemor holatini monitoring qilish, AI asosida tahlil, xavf stratifikatsiyasi va klinik tavsiyalar berish uchun mo‘ljallangan veb-ilova." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="shell topbar">
+    <div>
+      <p class="eyebrow">Klinik monitoring va CDSS paneli</p>
+      <h1>Klinik qaror qabul qilishni qo‘llab-quvvatlovchi intellektual tizim</h1>
+      <p class="subtitle">Muallif: <strong>Xolmatov Azizbek</strong>. Ilova bemorlarning holatini monitoring qilish, AI asosida xavfni baholash, ehtimoliy tashxislarni shakllantirish va shifokorga evidence-based tavsiyalar berish uchun mo‘ljallangan.</p>
+    </div>
+    <div class="topbar-actions">
+      <span id="storageBadge" class="status-badge">Mahalliy saqlash</span>
+      <button id="seedDemoBtn" class="secondary">Demo ma’lumot</button>
+      <button id="exportJsonBtn">JSON zaxira</button>
+    </div>
+  </header>
+
+  <main class="shell layout">
+    <section class="stage-grid">
+      <article class="stage-card primary-stage">
+        <span>1-bosqich</span>
+        <h3>Ma’lumotlarni yig‘ish</h3>
+        <p>Vital ko‘rsatkichlar, shikastlanish turi, travma mexanizmi, laborator natijalar, GCS va Shock Index uchun zarur parametrlar kiritiladi.</p>
+      </article>
+      <article class="stage-card">
+        <span>2-bosqich</span>
+        <h3>AI asosida tahlil</h3>
+        <p>Rule-based klinik mantiq, Machine Learning ga tayyor struktura va Bayesian xavf yondashuvi uchun mos tahliliy qatlam shakllantiriladi.</p>
+      </article>
+      <article class="stage-card">
+        <span>3-bosqich</span>
+        <h3>Xavf stratifikatsiyasi</h3>
+        <p>Qizil, sariq va yashil zonalar bo‘yicha bemorning shoshilinchlik darajasi GCS, Shock Index va ABCDE signallari asosida aniqlanadi.</p>
+      </article>
+      <article class="stage-card">
+        <span>4-bosqich</span>
+        <h3>Klinik tavsiyalar</h3>
+        <p>Diagnostik tekshiruvlar, shoshilinch muolajalar va ATLS algoritmiga mos amallar avtomatik tavsiya sifatida chiqariladi.</p>
+      </article>
+      <article class="stage-card human-stage">
+        <span>5-bosqich</span>
+        <h3>Shifokor qarori</h3>
+        <p>CDSS yakuniy qarorni qabul qilmaydi. Human-in-the-loop tamoyiliga ko‘ra, AI yordamchi tizim, shifokor esa yakuniy qaror qabul qiluvchi subyektdir.</p>
+      </article>
+    </section>
+
+    <section class="hero-grid">
+      <article class="metric-card primary">
+        <span>Yozuvlar soni</span>
+        <strong id="recordCount">0</strong>
+        <small>Saqlangan klinik monitoring kartalari</small>
+      </article>
+      <article class="metric-card danger-soft">
+        <span>Qizil zona</span>
+        <strong id="criticalCount">0</strong>
+        <small>Kritik bemorlar soni</small>
+      </article>
+      <article class="metric-card warning-soft">
+        <span>Sariq zona</span>
+        <strong id="mediumRiskCount">0</strong>
+        <small>O‘rta og‘irlikdagi holatlar</small>
+      </article>
+      <article class="metric-card success-soft">
+        <span>Yashil zona</span>
+        <strong id="stableCount">0</strong>
+        <small>Stabil holatlar</small>
+      </article>
+      <article class="metric-card">
+        <span>O‘rtacha Shock Index</span>
+        <strong id="avgShockIndex">0.00</strong>
+        <small>Joriy bazadagi o‘rtacha klinik ko‘rsatkich</small>
+      </article>
+      <article class="metric-card">
+        <span>Oxirgi tavsiya</span>
+        <strong id="lastRecommendationLabel">-</strong>
+        <small>So‘nggi yozuv bo‘yicha ustuvor amaliy harakat</small>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <section class="panel sticky-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Kiritish va tahrirlash</p>
+            <h2>Bemor monitoring kartasi</h2>
+          </div>
+          <span id="formModeBadge" class="small-badge">Yangi yozuv</span>
+        </div>
+
+        <form id="patientForm" class="form-grid">
+          <input type="hidden" id="recordId" />
+
+          <label>Bemor ID
+            <input type="text" id="patientId" placeholder="Masalan: ER-2026-001" required />
+          </label>
+          <label>F.I.Sh.
+            <input type="text" id="fullName" placeholder="Bemorning to‘liq ismi" required />
+          </label>
+          <label>Yosh
+            <input type="number" id="age" min="0" max="120" value="35" required />
+          </label>
+          <label>Jinsi
+            <select id="sex">
+              <option value="Erkak">Erkak</option>
+              <option value="Ayol">Ayol</option>
+            </select>
+          </label>
+          <label>Bo‘lim / qabul zonasi
+            <input type="text" id="department" placeholder="Masalan: Shoshilinch yordam" />
+          </label>
+          <label>Sana va vaqt
+            <input type="datetime-local" id="encounterDate" required />
+          </label>
+          <label>Shikastlanish turi
+            <select id="traumaType">
+              <option value="Bosh miya travmasi">Bosh miya travmasi</option>
+              <option value="Ko‘krak qafasi travmasi">Ko‘krak qafasi travmasi</option>
+              <option value="Qorin travmasi">Qorin travmasi</option>
+              <option value="Qo‘l-oyoq travmasi">Qo‘l-oyoq travmasi</option>
+              <option value="Politravma">Politravma</option>
+              <option value="Kuyish">Kuyish</option>
+              <option value="Boshqa">Boshqa</option>
+            </select>
+          </label>
+          <label>Travma mexanizmi
+            <select id="traumaMechanism">
+              <option value="Yo‘l-transport hodisasi">Yo‘l-transport hodisasi</option>
+              <option value="Balandlikdan yiqilish">Balandlikdan yiqilish</option>
+              <option value="O‘tkir predmet bilan shikastlanish">O‘tkir predmet bilan shikastlanish</option>
+              <option value="To‘mtoq travma">To‘mtoq travma</option>
+              <option value="Kuyish omili">Kuyish omili</option>
+              <option value="Boshqa mexanizm">Boshqa mexanizm</option>
+            </select>
+          </label>
+
+          <div class="scores-block full-span">
+            <div class="section-head compact">
+              <div>
+                <p class="eyebrow">1-bosqich</p>
+                <h3>Klinik ko‘rsatkichlar va laborator ma’lumotlar</h3>
+              </div>
+              <button type="button" id="calculateBtn" class="secondary">AI tahlilni hisoblash</button>
+            </div>
+
+            <div class="form-grid score-grid clinical-grid">
+              <label>SBP (sistolik bosim, mmHg)
+                <input type="number" id="sbp" min="0" max="300" value="110" required />
+              </label>
+              <label>DBP (diastolik bosim, mmHg)
+                <input type="number" id="dbp" min="0" max="200" value="70" />
+              </label>
+              <label>Yurak urish tezligi (HR/min)
+                <input type="number" id="heartRate" min="0" max="250" value="92" required />
+              </label>
+              <label>Nafas soni (RR/min)
+                <input type="number" id="respRate" min="0" max="80" value="18" required />
+              </label>
+              <label>SpO₂ (%)
+                <input type="number" id="spo2" min="0" max="100" value="97" required />
+              </label>
+              <label>Harorat (°C)
+                <input type="number" id="temperature" min="30" max="45" step="0.1" value="36.8" />
+              </label>
+              <label>GCS
+                <input type="number" id="gcs" min="3" max="15" value="15" required />
+              </label>
+              <label>Gemoglobin (g/dL)
+                <input type="number" id="hemoglobin" min="0" max="25" step="0.1" value="13.2" />
+              </label>
+              <label>Laktat (mmol/L)
+                <input type="number" id="lactate" min="0" max="20" step="0.1" value="1.4" />
+              </label>
+              <label>Shock Index
+                <input type="number" id="shockIndex" min="0" max="5" step="0.01" placeholder="Avto hisoblanadi" readonly />
+              </label>
+            </div>
+          </div>
+
+          <label class="full-span">Shikoyat va qo‘shimcha klinik izoh
+            <textarea id="notes" rows="4" placeholder="ABCDE topilmalari, laborator xulosalar, shifokor kuzatuvi, shoshilinch holatlar..." ></textarea>
+          </label>
+
+          <div class="result-box full-span">
+            <div>
+              <span>2-bosqich — AI tahlil</span>
+              <strong id="analysisResult">-</strong>
+            </div>
+            <div>
+              <span>3-bosqich — Xavf zonasi</span>
+              <strong id="zoneResult">-</strong>
+            </div>
+            <div>
+              <span>Shock Index</span>
+              <strong id="shockIndexResult">0.00</strong>
+            </div>
+            <div class="full-span">
+              <span>Ehtimoliy tashxislar</span>
+              <div id="diagnosisResult" class="flag-list empty-text">Hozircha aniqlanmadi</div>
+            </div>
+            <div class="full-span">
+              <span>4-bosqich — Klinik tavsiyalar</span>
+              <div id="recommendationResult" class="flag-list empty-text">Tavsiyalar hisoblangandan so‘ng paydo bo‘ladi</div>
+            </div>
+            <div class="full-span">
+              <span>Ogohlantiruvchi indikatorlar</span>
+              <div id="flagResult" class="flag-list empty-text">Hozircha aniqlanmadi</div>
+            </div>
+          </div>
+
+          <div class="actions full-span">
+            <button type="submit" id="saveBtn">Saqlash</button>
+            <button type="button" id="resetFormBtn" class="secondary">Bekor qilish</button>
+            <button type="button" id="exportCsvBtn" class="secondary">CSV eksport</button>
+            <label class="import-label secondary">
+              JSON import
+              <input type="file" id="importJsonInput" accept="application/json" hidden />
+            </label>
+            <button type="button" id="clearAllBtn" class="danger">Bazani tozalash</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="stack">
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Tezkor klinik kuzatuv</p>
+              <h2>Ustuvor bemorlar va tavsiyalar</h2>
+            </div>
+          </div>
+          <div id="attentionList" class="attention-list"></div>
+        </section>
+
+        <section class="panel protocol-panel">
+          <div class="section-head compact">
+            <div>
+              <p class="eyebrow">5-bosqich</p>
+              <h2>Human-in-the-loop tamoyili</h2>
+            </div>
+          </div>
+          <p class="protocol-note">CDSS tizimi yakuniy tashxis yoki yakuniy davolash qarorini mustaqil qabul qilmaydi. Tizim AI yordamida tavsiyalar yaratadi, ammo klinik javobgarlik va yakuniy qaror shifokor zimmasida qoladi.</p>
+          <div class="protocol-list">
+            <span class="flag-pill">AI — yordamchi tizim</span>
+            <span class="flag-pill">Shifokor — yakuniy qaror qabul qiluvchi</span>
+            <span class="flag-pill">ATLS/ABCDE ustuvor</span>
+            <span class="flag-pill">Evidence-based tavsiya</span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Qidirish va saralash</p>
+              <h2>Klinik monitoring filtrlari</h2>
+            </div>
+          </div>
+          <div class="filters-grid clinical-filters">
+            <label>Qidiruv
+              <input type="search" id="searchInput" placeholder="Bemor, ID, travma turi yoki bo‘lim bo‘yicha..." />
+            </label>
+            <label>Xavf zonasi
+              <select id="zoneFilter">
+                <option value="">Barchasi</option>
+                <option value="Qizil zona">Qizil zona</option>
+                <option value="Sariq zona">Sariq zona</option>
+                <option value="Yashil zona">Yashil zona</option>
+              </select>
+            </label>
+            <label>Travma turi
+              <select id="traumaFilter">
+                <option value="">Barchasi</option>
+              </select>
+            </label>
+            <label>Saralash
+              <select id="sortSelect">
+                <option value="date_desc">Yangi sanadan eski sanaga</option>
+                <option value="date_asc">Eski sanadan yangi sanaga</option>
+                <option value="zone_desc">Xavf darajasi bo‘yicha</option>
+                <option value="shock_desc">Shock Index kamayish bo‘yicha</option>
+                <option value="name_asc">F.I.Sh. bo‘yicha A-Z</option>
+              </select>
+            </label>
+            <div class="filter-actions">
+              <button id="resetFiltersBtn" class="secondary" type="button">Filtrlarni tozalash</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Asosiy monitoring jurnali</p>
+              <h2>Bemorlar jadvali</h2>
+            </div>
+            <span id="tableSummary" class="small-badge">0 ta yozuv</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sana</th>
+                  <th>ID</th>
+                  <th>F.I.Sh.</th>
+                  <th>Yosh/Jins</th>
+                  <th>Travma turi</th>
+                  <th>GCS</th>
+                  <th>Shock Index</th>
+                  <th>Xavf zonasi</th>
+                  <th>Ustuvor harakat</th>
+                  <th>Harakat</th>
+                </tr>
+              </thead>
+              <tbody id="patientTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="double-grid">
+          <section class="panel">
+            <div class="section-head compact">
+              <div>
+                <p class="eyebrow">Vizual tahlil</p>
+                <h2>Xavf zonalari taqsimoti</h2>
+              </div>
+            </div>
+            <canvas id="zoneChart" height="220"></canvas>
+          </section>
+
+          <section class="panel">
+            <div class="section-head compact">
+              <div>
+                <p class="eyebrow">Vizual tahlil</p>
+                <h2>Travma turi bo‘yicha o‘rtacha Shock Index</h2>
+              </div>
+            </div>
+            <canvas id="traumaChart" height="220"></canvas>
+          </section>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Agregatsiyalangan klinik tahlil</p>
+              <h2>Travma turlari kesimida hisobot</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Travma turi</th>
+                  <th>Yozuvlar</th>
+                  <th>O‘rtacha Shock Index</th>
+                  <th>Qizil zona</th>
+                  <th>Sariq zona</th>
+                  <th>Holat</th>
+                </tr>
+              </thead>
+              <tbody id="traumaSummaryBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
